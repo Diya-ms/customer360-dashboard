@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volo.ai — Unified Customer 360</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12172B;
+    --ink-soft:#1D2440;
+    --ink-line:#2C3358;
+    --paper:#EEF0F5;
+    --card:#FFFFFF;
+    --line:#DCE0EA;
+    --text:#181C2E;
+    --text-soft:#5B6178;
+    --text-faint:#9298AB;
+    --risk:#D14A2D;
+    --risk-soft:#FBE6E0;
+    --warn:#C9862A;
+    --warn-soft:#FAEED9;
+    --good:#1E8F63;
+    --good-soft:#DEF1E8;
+    --accent:#3E5CE0;
+    --accent-soft:#E6EAFC;
+    --src-crm:#3E5CE0;
+    --src-support:#D14A2D;
+    --src-email:#C9862A;
+    --src-slack:#8E5CD9;
+    --src-usage:#1E8F63;
+    --src-follow:#5B6178;
+    --radius:14px;
+    --shadow: 0 1px 2px rgba(18,23,43,.04), 0 8px 24px -12px rgba(18,23,43,.12);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'IBM Plex Sans', sans-serif;
+    background:var(--paper);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces', serif;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  .app{ display:grid; grid-template-columns:280px 1fr; min-height:100vh; }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{ background:var(--ink); color:#fff; padding:26px 18px; display:flex; flex-direction:column; gap:22px; }
+  .brand{ display:flex; align-items:center; gap:10px; padding:0 4px 18px; border-bottom:1px solid var(--ink-line); }
+  .brand-mark{ width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--accent),#8E5CD9); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:700; font-size:15px; flex-shrink:0;}
+  .brand-name{ font-family:'Fraunces',serif; font-size:19px; font-weight:600; letter-spacing:.2px; }
+  .brand-sub{ font-size:10.5px; color:#8B92B5; letter-spacing:.6px; text-transform:uppercase; margin-top:1px; }
+
+  .queue-label{ font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#7E86AC; padding:0 6px; }
+  .acct-list{ display:flex; flex-direction:column; gap:6px; overflow-y:auto; }
+  .acct-item{ display:flex; flex-direction:column; gap:6px; padding:11px 12px; border-radius:10px; cursor:pointer; border:1px solid transparent; transition:.15s; }
+  .acct-item:hover{ background:var(--ink-soft); }
+  .acct-item.active{ background:var(--ink-soft); border-color:var(--ink-line); }
+  .acct-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .acct-name{ font-size:13.5px; font-weight:600; }
+  .acct-arr{ font-size:11px; color:#8B92B5; font-family:'IBM Plex Mono',monospace; }
+  .acct-meta{ display:flex; gap:6px; flex-wrap:wrap; }
+  .pill{ font-size:10px; padding:2px 7px; border-radius:20px; font-weight:600; letter-spacing:.3px; }
+  .pill-risk{ background:rgba(209,74,45,.22); color:#FF9C7E; }
+  .pill-warn{ background:rgba(201,134,42,.22); color:#FFC876; }
+  .pill-good{ background:rgba(30,143,99,.22); color:#6FE0B4; }
+  .pill-flat{ background:rgba(255,255,255,.08); color:#B7BCD6; }
+
+  .sidebar-foot{ margin-top:auto; padding-top:16px; border-top:1px solid var(--ink-line); font-size:11px; color:#7E86AC; line-height:1.6; }
+
+  /* ---------- MAIN ---------- */
+  .main{ padding:30px 40px 60px; overflow-x:hidden; }
+  .topbar{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:26px; gap:20px; flex-wrap:wrap; }
+  .acct-head h1{ font-size:30px; font-weight:600; }
+  .acct-sub{ color:var(--text-soft); font-size:13.5px; margin-top:4px; display:flex; gap:14px; flex-wrap:wrap; }
+  .acct-sub span{ display:inline-flex; align-items:center; gap:5px; }
+  .dot{ width:6px; height:6px; border-radius:50%; display:inline-block; }
+
+  .score-row{ display:flex; gap:10px; }
+  .score-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 16px; min-width:118px; text-align:center; box-shadow:var(--shadow); }
+  .score-num{ font-family:'Fraunces',serif; font-size:26px; font-weight:600; line-height:1; }
+  .score-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-soft); margin-top:5px; }
+
+  /* Unified timeline (signature element) */
+  .timeline-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px 16px; box-shadow:var(--shadow); margin-bottom:22px; }
+  .timeline-title{ font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--text-soft); margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; }
+  .timeline-legend{ display:flex; gap:12px; flex-wrap:wrap; }
+  .timeline-legend span{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; color:var(--text-soft); text-transform:none; letter-spacing:0; font-weight:500; }
+  .tl-track{ position:relative; height:64px; }
+  .tl-line{ position:absolute; top:32px; left:0; right:0; height:2px; background:var(--line); }
+  .tl-events{ position:relative; height:64px; display:flex; align-items:center; }
+  .tl-evt{ position:absolute; top:24px; width:16px; height:16px; border-radius:50%; border:3px solid var(--card); cursor:default; transform:translateX(-50%); box-shadow:0 0 0 1px var(--line); }
+  .tl-evt:hover{ transform:translateX(-50%) scale(1.25); z-index:2; }
+  .tl-dates{ display:flex; justify-content:space-between; font-size:10px; color:var(--text-faint); margin-top:4px; font-family:'IBM Plex Mono',monospace; }
+
+  .grid-2{ display:grid; grid-template-columns:1.3fr 1fr; gap:22px; align-items:start; }
+  @media (max-width:1080px){ .grid-2{ grid-template-columns:1fr; } }
+
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; box-shadow:var(--shadow); margin-bottom:22px; }
+  .card h3{ font-size:15px; font-weight:600; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .card h3 .tag{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--text-faint); font-weight:500; letter-spacing:.4px; }
+
+  .summary-text{ font-size:14.5px; line-height:1.65; color:var(--text); }
+  .summary-text b{ font-weight:600; }
+
+  .signal-list{ display:flex; flex-direction:column; gap:10px; }
+  .signal{ display:flex; gap:10px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); align-items:flex-start; }
+  .signal.risk{ background:var(--risk-soft); border-color:#F2C6B7; }
+  .signal.warn{ background:var(--warn-soft); border-color:#EFD5A3; }
+  .signal.good{ background:var(--good-soft); border-color:#B9E0CC; }
+  .signal-ic{ font-size:15px; line-height:1.4; }
+  .signal-txt{ font-size:13px; line-height:1.5; }
+  .signal-txt b{ font-weight:600; }
+  .signal-src{ font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.4px; margin-top:2px; font-family:'IBM Plex Mono',monospace; }
+
+  .nba-card{ background:linear-gradient(155deg,var(--ink),#242C4E); color:#fff; border-radius:var(--radius); padding:24px 26px; box-shadow:var(--shadow); margin-bottom:22px; }
+  .nba-eyebrow{ font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#9CA4D1; margin-bottom:10px; font-weight:600; }
+  .nba-action{ font-family:'Fraunces',serif; font-size:20px; font-weight:600; line-height:1.35; margin-bottom:10px; }
+  .nba-why{ font-size:13px; color:#C4C9E6; line-height:1.6; margin-bottom:14px; }
+  .nba-meta{ display:flex; gap:18px; flex-wrap:wrap; }
+  .nba-meta div{ font-size:11px; color:#8B92B5; }
+  .nba-meta b{ display:block; color:#fff; font-size:13px; margin-top:2px; font-weight:600; }
+
+  .ai-btn{ background:var(--accent); color:#fff; border:none; padding:9px 16px; border-radius:9px; font-family:'IBM Plex Sans',sans-serif; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:.15s; }
+  .ai-btn:hover{ background:#3049C4; }
+  .ai-btn:disabled{ opacity:.6; cursor:default; }
+  .ai-box{ margin-top:14px; padding:16px 18px; background:var(--accent-soft); border:1px solid #C7D0F5; border-radius:10px; font-size:13.5px; line-height:1.65; display:none; }
+  .ai-box.show{ display:block; }
+  .ai-box .lbl{ font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--accent); font-weight:700; margin-bottom:8px; }
+
+  /* Tabs / source data */
+  .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:18px; overflow-x:auto; }
+  .tab{ padding:10px 14px; font-size:13px; font-weight:600; color:var(--text-soft); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; display:flex; align-items:center; gap:6px;}
+  .tab.active{ color:var(--text); border-color:var(--accent); }
+  .tab .dot{ width:7px; height:7px; }
+  .tabpane{ display:none; }
+  .tabpane.active{ display:block; }
+
+  .rec-list{ display:flex; flex-direction:column; gap:10px; }
+  .rec{ border:1px solid var(--line); border-radius:10px; padding:13px 15px; }
+  .rec-top{ display:flex; justify-content:space-between; gap:10px; margin-bottom:5px; }
+  .rec-title{ font-size:13.5px; font-weight:600; }
+  .rec-date{ font-size:11px; color:var(--text-faint); font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+  .rec-body{ font-size:12.5px; color:var(--text-soft); line-height:1.55; }
+  .badge{ font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; text-transform:uppercase; letter-spacing:.3px; }
+  .badge-open{ background:var(--risk-soft); color:var(--risk); }
+  .badge-progress{ background:var(--warn-soft); color:var(--warn); }
+  .badge-closed{ background:var(--good-soft); color:var(--good); }
+
+  .kv{ display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:13px; }
+  .kv dt{ color:var(--text-faint); font-size:11.5px; text-transform:uppercase; letter-spacing:.4px; }
+  .kv dd{ font-weight:600; }
+
+  footer.credit{ text-align:center; font-size:11px; color:var(--text-faint); margin-top:30px; }
+
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb{ background:#C6CBDA; border-radius:8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div>
+        <div class="brand-name">Volo.ai</div>
+        <div class="brand-sub">Unified Customer 360</div>
+      </div>
+    </div>
+    <div>
+      <div class="queue-label" style="margin-bottom:10px;">Accounts · Priority Queue</div>
+      <div class="acct-list" id="acctList"></div>
+    </div>
+    <div class="sidebar-foot">
+      Sources connected: Zoho CRM · Zendesk · Gmail · Slack · Product Analytics · CS Notes.<br>Dummy data · demo build.
+    </div>
+  </div>
+
+  <div class="main" id="main"></div>
+</div>
+
+<script>
+/* =========================================================================
+   DUMMY DATA — 3+ sources per account, simulating Zoho CRM, Support (Zendesk),
+   Email, Slack, Product Usage, and Follow-up/CS notes.
+========================================================================= */
+const accounts = [
+{
+  id:"northwind",
+  name:"Northwind Logistics",
+  industry:"Logistics & Freight",
+  segment:"Enterprise",
+  owner:"Priya Nair (CSM)",
+  arr:184000,
+  crm:{ stage:"Renewal — In Progress", renewalDate:"2026-08-04", healthScore:41, exec:"Dana Ruiz, VP Ops", contract:"24-mo, auto-renew off", region:"NA-East" },
+  support:[
+    {id:"ZD-4471", subject:"Batch sync API returning 502 since v3.9 release", status:"Open", priority:"P1", sentiment:"Frustrated", created:"2026-07-08", age:6},
+    {id:"ZD-4455", subject:"Clarify invoice line items for June", status:"Open", priority:"P3", sentiment:"Neutral", created:"2026-07-05", age:9},
+    {id:"ZD-4390", subject:"SSO login intermittent failure", status:"Closed", priority:"P2", sentiment:"Neutral", created:"2026-06-18", age:0},
+  ],
+  emails:[
+    {from:"Dana Ruiz (VP Ops)", subject:"Re: API integration down — impacting our warehouse ops", date:"2026-07-12", sentiment:"Negative", snippet:"Third day of manual workarounds. Need an ETA today or we escalate internally."},
+    {from:"Finance — Northwind", subject:"Invoice discrepancy question", date:"2026-07-09", sentiment:"Neutral", snippet:"Line item for overage fees doesn't match our contract terms, can someone clarify."},
+  ],
+  slack:[
+    {channel:"#cs-escalations", author:"Priya Nair", date:"2026-07-12", text:"Northwind P1 still open 4 days, exec has looped in their CTO. Flagging as churn risk for renewal in 3 weeks."},
+    {channel:"#cs-escalations", author:"Marcus Lin (Eng)", date:"2026-07-13", text:"Root cause found — fix ships Thursday. Someone should proactively update the customer before they ask."},
+  ],
+  usage:{ trend:"down", loginsChangePct:-42, activeUsers:38, activeUsersPrev:63, keyFeature:"Batch Sync", keyFeatureAdoption:22, keyFeatureAdoptionPrev:71, apiErrorRatePct:14 },
+  followups:[
+    {date:"2026-05-28", owner:"Priya Nair", type:"QBR", outcome:"Positive — expansion floated for 2 new warehouses", next:"Send expansion proposal (never sent)"},
+    {date:"2026-06-20", owner:"Priya Nair", type:"Check-in", outcome:"Rescheduled twice, no contact since", next:"Overdue — no follow-up logged in 23 days"},
+  ],
+},
+{
+  id:"brightpath",
+  name:"BrightPath Health",
+  industry:"Digital Health",
+  segment:"Mid-Market",
+  owner:"Sam Okafor (CSM)",
+  arr:76000,
+  crm:{ stage:"Active — Healthy", renewalDate:"2027-01-15", healthScore:88, exec:"Julia Tran, Dir. Clinical Ops", contract:"12-mo", region:"NA-West" },
+  support:[
+    {id:"ZD-4502", subject:"How to bulk-invite new clinical staff", status:"Closed", priority:"P4", sentiment:"Positive", created:"2026-07-10", age:0},
+    {id:"ZD-4310", subject:"Question on SSO for new department", status:"Closed", priority:"P3", sentiment:"Positive", created:"2026-06-30", age:0},
+  ],
+  emails:[
+    {from:"Julia Tran (Dir. Clinical Ops)", subject:"Rolling out to Cardiology dept — need Enterprise tier + SSO", date:"2026-07-11", sentiment:"Positive", snippet:"We're expanding to a second department in Q3 and want to explore the Enterprise plan and SSO."},
+  ],
+  slack:[
+    {channel:"#partnerships", author:"Sam Okafor", date:"2026-07-09", text:"BrightPath open to a joint case study — usage up 65% QoQ and they're expanding to Cardiology. Good expansion + advocacy combo."},
+  ],
+  usage:{ trend:"up", loginsChangePct:65, activeUsers:210, activeUsersPrev:127, keyFeature:"Care Team Scheduling", keyFeatureAdoption:82, keyFeatureAdoptionPrev:54, apiErrorRatePct:0.4 },
+  followups:[
+    {date:"2026-06-15", owner:"Sam Okafor", type:"Check-in", outcome:"Very positive, champion actively promoting internally", next:"Introduce AE for expansion conversation"},
+  ],
+},
+{
+  id:"vertex",
+  name:"Vertex Manufacturing",
+  industry:"Industrial Manufacturing",
+  segment:"Enterprise",
+  owner:"Priya Nair (CSM)",
+  arr:210000,
+  crm:{ stage:"Active — Healthy", renewalDate:"2026-10-22", healthScore:79, exec:"Rob Keane, COO", contract:"36-mo", region:"NA-Central" },
+  support:[
+    {id:"ZD-4480", subject:"Export report to CSV formatting", status:"Closed", priority:"P4", sentiment:"Neutral", created:"2026-07-06", age:0},
+  ],
+  emails:[
+    {from:"Ops Team — Vertex", subject:"Monthly report", date:"2026-07-01", sentiment:"Neutral", snippet:"Attaching our usual monthly ops summary, nothing to flag this month."},
+  ],
+  slack:[],
+  usage:{ trend:"flat", loginsChangePct:2, activeUsers:96, activeUsersPrev:94, keyFeature:"Inventory Sync", keyFeatureAdoption:74, keyFeatureAdoptionPrev:72, apiErrorRatePct:0.9 },
+  followups:[
+    {date:"2026-05-10", owner:"Priya Nair", type:"QBR", outcome:"Stable, no changes requested", next:"Standard cadence, next QBR in Q4"},
+  ],
+},
+{
+  id:"solace",
+  name:"Solace Retail Co.",
+  industry:"Retail & E-commerce",
+  segment:"Mid-Market",
+  owner:"Sam Okafor (CSM)",
+  arr:54000,
+  crm:{ stage:"At Risk", renewalDate:"2026-09-01", healthScore:29, exec:"Tom Reyes, Head of E-com", contract:"12-mo", region:"NA-West" },
+  support:[
+    {id:"ZD-4520", subject:"Billed twice for June — needs urgent correction", status:"Open", priority:"P2", sentiment:"Angry", created:"2026-07-13", age:1},
+    {id:"ZD-4498", subject:"Dashboard loads slow during peak hours", status:"Open", priority:"P2", sentiment:"Frustrated", created:"2026-07-07", age:7},
+    {id:"ZD-4470", subject:"Reporting export missing SKU field", status:"Closed", priority:"P3", sentiment:"Neutral", created:"2026-06-29", age:0},
+    {id:"ZD-4440", subject:"Duplicate billing — May", status:"Closed", priority:"P2", sentiment:"Frustrated", created:"2026-06-02", age:0},
+  ],
+  emails:[
+    {from:"Tom Reyes (Head of E-com)", subject:"Reconsidering our renewal", date:"2026-07-13", sentiment:"Negative", snippet:"Between the second billing error and the slow dashboard, we're actively looking at alternatives before September."},
+  ],
+  slack:[
+    {channel:"#sales-competitive", author:"Jamie Fox (AE)", date:"2026-07-12", text:"Heads up — Solace mentioned they're evaluating [Competitor] as a backup. Billing errors are the trigger, not price."},
+  ],
+  usage:{ trend:"down", loginsChangePct:-18, activeUsers:41, activeUsersPrev:50, keyFeature:"Reporting Suite", keyFeatureAdoption:63, keyFeatureAdoptionPrev:44, apiErrorRatePct:2.1 },
+  followups:[
+    {date:"2026-06-05", owner:"Sam Okafor", type:"Escalation call", outcome:"Apologized for May billing error, credit issued", next:"Monitor next billing cycle closely"},
+    {date:"2026-07-13", owner:"—", type:"—", outcome:"—", next:"No proactive outreach since second billing error — 0 days"},
+  ],
+},
+{
+  id:"fernbridge",
+  name:"Fernbridge Capital",
+  industry:"Financial Services",
+  segment:"Strategic",
+  owner:"Priya Nair (CSM)",
+  arr:310000,
+  crm:{ stage:"Active — Strategic", renewalDate:"2027-03-10", healthScore:92, exec:"Alicia Wong, CTO", contract:"36-mo, exec sponsor engaged", region:"NA-East" },
+  support:[
+    {id:"ZD-4500", subject:"Increase API rate limit for new trading desk integration", status:"In Progress", priority:"P2", sentiment:"Positive", created:"2026-07-11", age:3},
+  ],
+  emails:[
+    {from:"Alicia Wong (CTO)", subject:"Feature request: batch webhook delivery", date:"2026-07-10", sentiment:"Positive", snippet:"We'd love to see batch webhook delivery on the roadmap — happy to be a design partner for it."},
+  ],
+  slack:[
+    {channel:"#product-roadmap", author:"Priya Nair", date:"2026-07-10", text:"Fernbridge (our #2 account by ARR) wants to co-design batch webhooks and is already near their API rate ceiling. Strong advisory-board / case-study candidate."},
+  ],
+  usage:{ trend:"up", loginsChangePct:22, activeUsers:340, activeUsersPrev:279, keyFeature:"API Integrations", keyFeatureAdoption:96, keyFeatureAdoptionPrev:90, apiErrorRatePct:0.1 },
+  followups:[
+    {date:"2026-06-25", owner:"Priya Nair", type:"Exec Sync", outcome:"Very positive, discussed advisory board invite", next:"Send advisory board invite + roadmap session"},
+  ],
+},
+];
+
+/* =========================================================================
+   SIGNAL ENGINE — rule-based logic that inspects the merged record and
+   produces risk score, opportunity score, flagged signals, and a
+   recommended Next Best Action. This is the "combine + reason" layer.
+========================================================================= */
+function computeSignals(a){
+  let risk = 0, opp = 0;
+  const signals = [];
+
+  // --- Support-driven risk ---
+  const openHigh = a.support.filter(t=> t.status!=="Closed" && (t.priority==="P1"||t.priority==="P2"));
+  if(openHigh.length){
+    const worst = openHigh.sort((x,y)=>y.age-x.age)[0];
+    risk += worst.priority==="P1" ? 34 : 20;
+    signals.push({level:"risk", src:"Support (Zendesk)", text:`<b>${worst.priority} ticket open ${worst.age} day${worst.age===1?"":"s"}</b> — "${worst.subject}", sentiment: ${worst.sentiment}.`});
+  }
+  const angry = a.support.some(t=>t.sentiment==="Angry") || a.emails.some(e=>e.sentiment==="Negative");
+  if(angry){ risk += 14; signals.push({level:"risk", src:"Email / Support", text:`Negative sentiment detected directly from a decision-maker in recent correspondence.`}); }
+
+  // --- Usage-driven risk / opportunity ---
+  if(a.usage.trend==="down"){
+    risk += Math.min(26, Math.abs(a.usage.loginsChangePct)*0.4);
+    signals.push({level:"risk", src:"Product Usage", text:`Active usage down <b>${Math.abs(a.usage.loginsChangePct)}%</b> (${a.usage.activeUsersPrev} → ${a.usage.activeUsers} users); key feature "${a.usage.keyFeature}" adoption fell from ${a.usage.keyFeatureAdoptionPrev}% to ${a.usage.keyFeatureAdoption}%.`});
+  }
+  if(a.usage.trend==="up" && a.usage.loginsChangePct>=15){
+    opp += Math.min(30, a.usage.loginsChangePct*0.35);
+    signals.push({level:"good", src:"Product Usage", text:`Usage up <b>${a.usage.loginsChangePct}%</b> QoQ (${a.usage.activeUsersPrev} → ${a.usage.activeUsers} users) — organic growth signal.`});
+  }
+
+  // --- Slack competitive / escalation signals ---
+  a.slack.forEach(s=>{
+    if(/churn|escalat|risk/i.test(s.text)){ risk += 12; signals.push({level:"risk", src:"Slack · "+s.channel, text:`Internal team flagged churn risk: "${s.text.slice(0,90)}${s.text.length>90?"…":""}"`}); }
+    if(/competitor|evaluating/i.test(s.text)){ risk += 18; signals.push({level:"risk", src:"Slack · "+s.channel, text:`Competitive threat mentioned internally: "${s.text.slice(0,90)}${s.text.length>90?"…":""}"`}); }
+    if(/expansion|case study|advisory|co-design|design partner|advocacy/i.test(s.text)){ opp += 16; signals.push({level:"good", src:"Slack · "+s.channel, text:`Expansion/advocacy signal: "${s.text.slice(0,90)}${s.text.length>90?"…":""}"`}); }
+  });
+
+  // --- Email expansion signals ---
+  a.emails.forEach(e=>{
+    if(/enterprise|expand|new department|additional|upgrade|scale|design partner/i.test(e.snippet)){
+      opp += 14; signals.push({level:"good", src:"Email", text:`${e.from} signaled expansion interest: "${e.snippet.slice(0,90)}${e.snippet.length>90?"…":""}"`});
+    }
+  });
+
+  // --- CRM health / renewal proximity ---
+  if(a.crm.healthScore < 45){ risk += 14; signals.push({level:"risk", src:"Zoho CRM", text:`CRM health score is critically low at <b>${a.crm.healthScore}/100</b>.`}); }
+  if(a.crm.healthScore >= 85){ opp += 10; signals.push({level:"good", src:"Zoho CRM", text:`CRM health score strong at <b>${a.crm.healthScore}/100</b> — healthy expansion candidate.`}); }
+  const daysToRenewal = Math.round((new Date(a.crm.renewalDate) - new Date("2026-07-14"))/86400000);
+  if(daysToRenewal <= 30 && risk>=30){ risk += 10; signals.push({level:"risk", src:"Zoho CRM", text:`Renewal is due in <b>${daysToRenewal} days</b> while active risk signals remain unresolved.`}); }
+
+  // --- Follow-up gaps ---
+  const overdue = a.followups.find(f=>/overdue|no follow|0 days/i.test(f.next));
+  if(overdue){ risk += 10; signals.push({level:"warn", src:"CS Notes", text:`Follow-up cadence has lapsed — "${overdue.next}".`}); }
+
+  risk = Math.max(0, Math.min(100, Math.round(risk)));
+  opp = Math.max(0, Math.min(100, Math.round(opp)));
+
+  const riskLevel = risk>=55?"Critical":risk>=35?"High":risk>=15?"Medium":"Low";
+  const oppLevel = opp>=45?"High":opp>=22?"Medium":opp>0?"Low":"None";
+
+  // --- Next Best Action decision logic ---
+  let nba;
+  if(riskLevel==="Critical" && signals.some(s=>/[Cc]ompetitor/.test(s.text))){
+    nba = { action:"Executive save call within 24–48 hours", why:"Open billing/product complaints have escalated to active competitive evaluation from a named decision-maker, with renewal inside 60 days and no proactive outreach logged since the last complaint.", owner:a.owner+" + Account Exec", urgency:"Immediate", horizon:"24–48 hrs" };
+  } else if(riskLevel==="Critical" || riskLevel==="High"){
+    nba = { action:"Escalate open ticket to CS leadership & proactively update the customer before renewal conversation", why:"An unresolved high-priority support issue is suppressing product usage and coincides with an approaching renewal — the fix exists but hasn't been communicated to the customer.", owner:a.owner, urgency:"High", horizon:"This week" };
+  } else if(oppLevel==="High"){
+    nba = { action:"Loop in Sales/AE for an expansion conversation", why:"Usage growth, a champion's expansion request, and CRM health all point the same direction — this account is ready for a proactive upsell motion.", owner:a.owner+" + Sales AE", urgency:"Medium", horizon:"Next 1–2 weeks" };
+  } else if(oppLevel==="Medium"){
+    nba = { action:"Schedule a roadmap/advisory session with the exec sponsor", why:"The account is engaged, near capacity on a key feature, and has offered to co-design new functionality — a good candidate for deeper partnership before the next renewal cycle.", owner:a.owner, urgency:"Medium", horizon:"Next 2–3 weeks" };
+  } else {
+    nba = { action:"Maintain standard cadence — no action required", why:"No material risk or expansion signals across CRM, support, usage, or communications this period.", owner:a.owner, urgency:"Low", horizon:"Next scheduled QBR" };
+  }
+
+  return {risk, riskLevel, opp, oppLevel, signals, nba, daysToRenewal};
+}
+
+/* =========================================================================
+   RENDER
+========================================================================= */
+let activeId = accounts[0].id;
+let activeTab = "overview_src";
+
+function fmtMoney(n){ return "$"+n.toLocaleString("en-US"); }
+function levelClass(l){ return l==="Critical"||l==="High" ? "risk" : l==="Medium" ? "warn" : (l==="Low"&&l!=="Low ") ? "good" : "flat"; }
+
+function renderSidebar(){
+  const list = document.getElementById("acctList");
+  list.innerHTML = accounts.map(a=>{
+    const sig = computeSignals(a);
+    const rCls = sig.riskLevel==="Critical"||sig.riskLevel==="High" ? "pill-risk" : sig.riskLevel==="Medium" ? "pill-warn" : "pill-flat";
+    const oCls = sig.oppLevel==="High"||sig.oppLevel==="Medium" ? "pill-good" : "pill-flat";
+    return `<div class="acct-item ${a.id===activeId?'active':''}" onclick="selectAccount('${a.id}')">
+      <div class="acct-top"><span class="acct-name">${a.name}</span><span class="acct-arr">${fmtMoney(a.arr)}</span></div>
+      <div class="acct-meta">
+        <span class="pill ${rCls}">Risk: ${sig.riskLevel}</span>
+        <span class="pill ${oCls}">Opp: ${sig.oppLevel}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function sourceColor(src){
+  if(/crm/i.test(src)) return "var(--src-crm)";
+  if(/support/i.test(src)) return "var(--src-support)";
+  if(/email/i.test(src)) return "var(--src-email)";
+  if(/slack/i.test(src)) return "var(--src-slack)";
+  if(/usage/i.test(src)) return "var(--src-usage)";
+  return "var(--src-follow)";
+}
+
+function buildTimeline(a){
+  const evts = [];
+  a.support.forEach(t=> evts.push({date:t.created, src:"Support", label:`${t.id} · ${t.subject}`}));
+  a.emails.forEach(e=> evts.push({date:e.date, src:"Email", label:`${e.from}: ${e.subject}`}));
+  a.slack.forEach(s=> evts.push({date:s.date, src:"Slack", label:`${s.channel}: ${s.text.slice(0,60)}…`}));
+  a.followups.forEach(f=> evts.push({date:f.date, src:"CS Notes", label:`${f.type} — ${f.outcome}`}));
+  evts.sort((x,y)=> new Date(x.date) - new Date(y.date));
+  if(evts.length===0) return {evts:[], min:0, max:1};
+  const dates = evts.map(e=>new Date(e.date).getTime());
+  const min = Math.min(...dates), max = Math.max(...dates);
+  return {evts, min, max: max===min? max+86400000 : max};
+}
+
+function renderMain(){
+  const a = accounts.find(x=>x.id===activeId);
+  const sig = computeSignals(a);
+  const tl = buildTimeline(a);
+  const main = document.getElementById("main");
+
+  const timelineDots = tl.evts.map(e=>{
+    const t = new Date(e.date).getTime();
+    const pct = ((t - tl.min)/(tl.max - tl.min))*94 + 3;
+    return `<div class="tl-evt" title="${e.src} · ${e.date}&#10;${e.label.replace(/"/g,'&quot;')}" style="left:${pct}%; background:${sourceColor(e.src)};"></div>`;
+  }).join("");
+
+  main.innerHTML = `
+    <div class="topbar">
+      <div class="acct-head">
+        <h1>${a.name}</h1>
+        <div class="acct-sub">
+          <span>${a.industry}</span>
+          <span>·</span>
+          <span>${a.segment} segment</span>
+          <span>·</span>
+          <span>Owner: ${a.owner}</span>
+          <span>·</span>
+          <span>Renews ${a.crm.renewalDate} (${sig.daysToRenewal}d)</span>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-card"><div class="score-num" style="color:${sig.riskLevel==='Critical'||sig.riskLevel==='High'?'var(--risk)':sig.riskLevel==='Medium'?'var(--warn)':'var(--good)'}">${sig.risk}</div><div class="score-label">Risk · ${sig.riskLevel}</div></div>
+        <div class="score-card"><div class="score-num" style="color:${sig.oppLevel==='High'||sig.oppLevel==='Medium'?'var(--good)':'var(--text-faint)'}">${sig.opp}</div><div class="score-label">Opportunity · ${sig.oppLevel}</div></div>
+        <div class="score-card"><div class="score-num">${a.crm.healthScore}</div><div class="score-label">CRM Health</div></div>
+      </div>
+    </div>
+
+    <div class="timeline-card">
+      <div class="timeline-title">
+        <span>Unified activity timeline — all sources merged</span>
+        <div class="timeline-legend">
+          <span><span class="dot" style="background:var(--src-crm)"></span>CRM</span>
+          <span><span class="dot" style="background:var(--src-support)"></span>Support</span>
+          <span><span class="dot" style="background:var(--src-email)"></span>Email</span>
+          <span><span class="dot" style="background:var(--src-slack)"></span>Slack</span>
+          <span><span class="dot" style="background:var(--src-follow)"></span>CS Notes</span>
+        </div>
+      </div>
+      <div class="tl-track">
+        <div class="tl-line"></div>
+        <div class="tl-events">${timelineDots || '<span style="font-size:12px;color:var(--text-faint);">No recent events logged.</span>'}</div>
+      </div>
+      ${tl.evts.length? `<div class="tl-dates"><span>${tl.evts[0].date}</span><span>hover a dot for detail →</span><span>${tl.evts[tl.evts.length-1].date}</span></div>`:''}
+    </div>
+
+    <div class="nba-card">
+      <div class="nba-eyebrow">Recommended Next Best Action</div>
+      <div class="nba-action">${sig.nba.action}</div>
+      <div class="nba-why">${sig.nba.why}</div>
+      <div class="nba-meta">
+        <div>Owner<b>${sig.nba.owner}</b></div>
+        <div>Urgency<b>${sig.nba.urgency}</b></div>
+        <div>Suggested window<b>${sig.nba.horizon}</b></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>Customer Summary <span class="tag">rule-based synthesis</span></h3>
+          <div class="summary-text">${buildSummary(a, sig)}</div>
+          <div style="margin-top:16px;">
+            <button class="ai-btn" id="aiBtn" onclick="generateAI('${a.id}')">✦ Generate AI narrative (live Claude call)</button>
+            <div class="ai-box" id="aiBox"><div class="lbl">Claude-generated insight</div><div id="aiText"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Signals Detected</h3>
+          <div class="signal-list">
+            ${sig.signals.length? sig.signals.map(s=>`
+              <div class="signal ${s.level}">
+                <div class="signal-ic">${s.level==='risk'?'⚠️':s.level==='warn'?'⏱️':'✅'}</div>
+                <div><div class="signal-txt">${s.text}</div><div class="signal-src">${s.src}</div></div>
+              </div>`).join("") : '<div style="font-size:13px;color:var(--text-faint);">No notable signals this period.</div>'}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="padding-bottom:8px;">
+          <h3>Source Data</h3>
+          <div class="tabs" id="tabs">
+            ${['CRM','Support','Email','Slack','Usage','Follow-ups'].map((t,i)=>`<div class="tab ${i===0?'active':''}" data-tab="${t}" onclick="switchTab(this,'${t}')"><span class="dot" style="background:${sourceColor(t)}"></span>${t}</div>`).join("")}
+          </div>
+
+          <div class="tabpane active" data-pane="CRM">
+            <dl class="kv">
+              <dt>Stage</dt><dd>${a.crm.stage}</dd>
+              <dt>Exec Sponsor</dt><dd>${a.crm.exec}</dd>
+              <dt>Contract</dt><dd>${a.crm.contract}</dd>
+              <dt>Region</dt><dd>${a.crm.region}</dd>
+              <dt>Renewal Date</dt><dd>${a.crm.renewalDate}</dd>
+              <dt>Health Score</dt><dd>${a.crm.healthScore} / 100</dd>
+              <dt>ARR</dt><dd>${fmtMoney(a.arr)}</dd>
+            </dl>
+          </div>
+
+          <div class="tabpane" data-pane="Support">
+            <div class="rec-list">${a.support.map(t=>`
+              <div class="rec">
+                <div class="rec-top"><span class="rec-title">${t.id} — ${t.subject}</span><span class="badge ${t.status==='Open'?'badge-open':t.status==='In Progress'?'badge-progress':'badge-closed'}">${t.status}</span></div>
+                <div class="rec-body">Priority ${t.priority} · Sentiment: ${t.sentiment} · Opened ${t.created}${t.age?` · Open ${t.age}d`:''}</div>
+              </div>`).join("")}</div>
+          </div>
+
+          <div class="tabpane" data-pane="Email">
+            <div class="rec-list">${a.emails.length? a.emails.map(e=>`
+              <div class="rec">
+                <div class="rec-top"><span class="rec-title">${e.subject}</span><span class="rec-date">${e.date}</span></div>
+                <div class="rec-body"><b>${e.from}</b> · Sentiment: ${e.sentiment}<br>“${e.snippet}”</div>
+              </div>`).join("") : '<div style="font-size:12.5px;color:var(--text-faint);">No emails logged this period.</div>'}</div>
+          </div>
+
+          <div class="tabpane" data-pane="Slack">
+            <div class="rec-list">${a.slack.length? a.slack.map(s=>`
+              <div class="rec">
+                <div class="rec-top"><span class="rec-title">${s.channel}</span><span class="rec-date">${s.date}</span></div>
+                <div class="rec-body"><b>${s.author}</b>: ${s.text}</div>
+              </div>`).join("") : '<div style="font-size:12.5px;color:var(--text-faint);">No internal Slack mentions this period.</div>'}</div>
+          </div>
+
+          <div class="tabpane" data-pane="Usage">
+            <dl class="kv">
+              <dt>Trend</dt><dd style="text-transform:capitalize;">${a.usage.trend} (${a.usage.loginsChangePct>0?'+':''}${a.usage.loginsChangePct}%)</dd>
+              <dt>Active Users</dt><dd>${a.usage.activeUsers} (was ${a.usage.activeUsersPrev})</dd>
+              <dt>Key Feature</dt><dd>${a.usage.keyFeature}</dd>
+              <dt>Feature Adoption</dt><dd>${a.usage.keyFeatureAdoption}% (was ${a.usage.keyFeatureAdoptionPrev}%)</dd>
+              <dt>API Error Rate</dt><dd>${a.usage.apiErrorRatePct}%</dd>
+            </dl>
+          </div>
+
+          <div class="tabpane" data-pane="Follow-ups">
+            <div class="rec-list">${a.followups.map(f=>`
+              <div class="rec">
+                <div class="rec-top"><span class="rec-title">${f.type}</span><span class="rec-date">${f.date}</span></div>
+                <div class="rec-body">Owner: ${f.owner}<br>Outcome: ${f.outcome}<br>Next: ${f.next}</div>
+              </div>`).join("")}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="credit">Volo.ai Customer 360 · demo prototype · data refreshed 2026-07-14</footer>
+  `;
+}
+
+function buildSummary(a, sig){
+  const parts = [];
+  parts.push(`<b>${a.name}</b> is a ${a.segment.toLowerCase()} ${a.industry.toLowerCase()} account worth <b>${fmtMoney(a.arr)}</b> ARR, currently in stage “${a.crm.stage}” with renewal on <b>${a.crm.renewalDate}</b> (${sig.daysToRenewal} days out).`);
+  if(sig.riskLevel==="Critical"||sig.riskLevel==="High"){
+    parts.push(`The account is showing <b>${sig.riskLevel.toLowerCase()} churn risk</b> (score ${sig.risk}/100), driven primarily by unresolved support escalations and usage decline that are visible across support tickets, email tone, and internal Slack discussion.`);
+  } else if(sig.oppLevel==="High"||sig.oppLevel==="Medium"){
+    parts.push(`The account shows <b>${sig.oppLevel.toLowerCase()} expansion potential</b> (score ${sig.opp}/100) — usage and sentiment trends across product analytics, email, and Slack all point toward growth rather than risk.`);
+  } else {
+    parts.push(`Overall the account is <b>stable</b>, with no material risk or expansion signals surfaced across the connected sources this period.`);
+  }
+  parts.push(`Sponsor: <b>${a.crm.exec}</b>. Last logged touchpoint: <b>${a.followups[a.followups.length-1].date}</b> (${a.followups[a.followups.length-1].type}).`);
+  return parts.join(" ");
+}
+
+function selectAccount(id){
+  activeId = id;
+  renderSidebar();
+  renderMain();
+}
+function switchTab(el, tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`.tabpane[data-pane="${tab}"]`).classList.add('active');
+}
+
+/* =========================================================================
+   LIVE AI SYNTHESIS — real call to the Claude API using the merged record.
+   This demonstrates the "AI-powered" layer: instead of the rule-based
+   summary above, Claude reads the full unified JSON and writes a genuine
+   narrative + recommendation in natural language.
+========================================================================= */
+async function generateAI(id){
+  const a = accounts.find(x=>x.id===id);
+  const sig = computeSignals(a);
+  const btn = document.getElementById("aiBtn");
+  const box = document.getElementById("aiBox");
+  const text = document.getElementById("aiText");
+  btn.disabled = true; btn.textContent = "Generating…";
+  box.classList.add("show");
+  text.textContent = "Thinking…";
+
+  const payload = {
+    account: a.name, industry: a.industry, arr: a.arr, crm: a.crm,
+    support: a.support, emails: a.emails, slack: a.slack, usage: a.usage,
+    followups: a.followups, computedRisk: sig.risk, computedOpportunity: sig.opp
+  };
+
+  const prompt = `You are a customer intelligence analyst. Below is a JSON record combining CRM, support ticket, email, Slack, product usage, and follow-up data for one customer account. Write a concise 4-6 sentence executive narrative for a Customer Success/Sales leader: what's happening, why it matters, and what to do next. Be specific and reference concrete facts from the data (ticket ids, numbers, quotes). Do not use markdown headers, just plain prose.
+
+DATA:
+${JSON.stringify(payload, null, 2)}`;
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const out = (data.content||[]).map(c=>c.text||"").join("\n").trim();
+    text.textContent = out || "No response returned.";
+  }catch(err){
+    text.textContent = "AI call failed in this environment (network restricted). In production this calls Claude with the merged record above to produce a live narrative.";
+  }
+  btn.disabled = false; btn.textContent = "✦ Regenerate AI narrative";
+}
+
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
